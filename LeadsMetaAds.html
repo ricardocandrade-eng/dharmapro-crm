@@ -898,8 +898,11 @@ function _lmaRenderizarTabela(lista) {
       (telNorm ? '<button class="lma-copy" title="Copiar telefone" onclick="_lmaCopiarTelefone(\'' + telNorm + '\')">copiar</button>' : '');
 
     // ── Campanha: chip + anúncio como subtítulo (absorve a coluna "Anúncio") ──
+    // O title do anúncio carrega o ad_id (col P) quando existe — é o que liga a
+    // linha ao Gerenciador sem precisar de outra coluna na tabela.
+    var anunTitle = l.meta_ad_id ? ('Anúncio / criativo — ad_id ' + l.meta_ad_id) : 'Anúncio / criativo';
     var campCell = _lmaChipCampanha(l.utm_campaign) +
-      (l.utm_ad ? '<div class="lma-anun" title="Anúncio / criativo">' + _esc(l.utm_ad) + '</div>' : '');
+      (l.utm_ad ? '<div class="lma-anun" title="' + _esc(anunTitle) + '">' + _esc(l.utm_ad) + '</div>' : '');
 
     // ── Ação: select que salva no change + menu ⋯ ──
     var acaoHtml =
@@ -1577,6 +1580,8 @@ function _lmaExportarCSV() {
     ['Estado',       function(l) { return inferirEstadoPorDDD(l.telefone) || ''; }],
     ['Campanha',     function(l) { return l.utm_campaign || ''; }],
     ['Anuncio',      function(l) { return l.utm_ad || ''; }],
+    ['Ad ID',        function(l) { return l.meta_ad_id || ''; }],
+    ['ctwa_clid',    function(l) { return l.ctwa_clid || ''; }],
     ['utm_source',   function(l) { return l.utm_source || ''; }],
     ['Origem',       function(l) { return l.origem || 'webhook'; }],
     ['Status',       function(l) { return l.status_final || 'Pendente'; }],

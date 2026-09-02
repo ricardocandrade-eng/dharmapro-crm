@@ -218,14 +218,31 @@ function registrarLeadMetaAds(payload) {
   // UI) ou 'renata' (reservado p/ a IA quando entrar em produção). Gravado na
   // col O — usado pelo reconciliador Painel Ads ↔ CRM e pelo badge da tabela.
   var origem = String(payload.origem || 'webhook').trim().toLowerCase();
+
+  // ── Atribuição por ad_id (referral CTWA) — 02/09/2026 ────────────────────
+  // O nó 0b da Renata manda o ad_id cru em `meta_ad_id`; quem traduz para nome
+  // de campanha/anúncio é aqui, via Graph API (ver MetaAdsAdId.js). Payloads
+  // que já mandam utm_campaign/utm_ad prontos (BotConversa, registro manual,
+  // fallback do marcador) continuam funcionando: o que vem preenchido manda.
+  // Se a API falhar, o lead entra com marcador de pendência em vez de sumir —
+  // `reconciliarAdIdsPendentes()` conserta depois.
+  var adId         = String(payload.meta_ad_id || '').replace(/\D/g, '');
+  var campanhaLead = String(payload.utm_campaign || '').trim();
+  var anuncioLead  = String(payload.utm_ad || '').trim();
+  if (adId && (!campanhaLead || !anuncioLead)) {
+    var resolvido = _resolverAnuncioMeta_(adId);
+    campanhaLead = campanhaLead || (resolvido ? resolvido.campanha : '(a resolver)');
+    anuncioLead  = anuncioLead  || (resolvido ? resolvido.anuncio  : 'ad:' + adId);
+  }
+
   var novaLinha = [
     agora,                                    // A: data_entrada
     String(payload.nome      || '').trim(),   // B: nome
     String(payload.telefone  || '').replace(/\D/g, ''), // C: telefone
     String(payload.cidade    || '').trim(),   // D: cidade
     String(payload.utm_source   || 'meta_ads').trim(), // E: utm_source
-    String(payload.utm_campaign || '').trim(), // F: utm_campaign
-    String(payload.utm_ad       || '').trim(), // G: utm_ad
+    campanhaLead,                              // F: utm_campaign (resolvido)
+    anuncioLead,                               // G: utm_ad (resolvido)
     String(payload.utm_medium   || 'cpc').trim(), // H: utm_medium
     '',  // I: status_final (time comercial preenche)
     '',  // J: motivo_desqualificacao
@@ -242,6 +259,21 @@ function registrarLeadMetaAds(payload) {
     aba.getRange(ultimaLinha, 15).setValue(origem);
   } catch (e) { Logger.log('gravar origem (linha ' + ultimaLinha + '): ' + e.message); }
 
+  // Cols P/Q: ad_id cru + ctwa_clid. Formato TEXTO — ad_id tem 18 dígitos e o
+  // Sheets arredonda se entrar como número. Não-bloqueante.
+  try {
+    if (adId || payload.meta_ctwa_clid) {
+      _ensureHeaderAdIdMeta_(aba);
+      if (adId) {
+        aba.getRange(ultimaLinha, COL_META_AD_ID).setNumberFormat('@').setValue(adId);
+      }
+      var clid = String(payload.meta_ctwa_clid || '').trim();
+      if (clid) {
+        aba.getRange(ultimaLinha, COL_META_CTWA).setNumberFormat('@').setValue(clid);
+      }
+    }
+  } catch (e) { Logger.log('gravar ad_id (linha ' + ultimaLinha + '): ' + e.message); }
+
   Logger.log('Lead Meta Ads registrado: ' + payload.nome + ' | ' + payload.cidade + ' | linha ' + ultimaLinha);
 
   // Alerta 5 — disparo-grupo (não-bloqueante; nunca falha o lead).
@@ -252,7 +284,7 @@ function registrarLeadMetaAds(payload) {
   // (ex: fluxo BotConversa antigo Vero! 1/2/3) é registrado p/ reatribuição.
   // Não-bloqueante; não altera o lead (direção de correção fica com o time).
   try {
-    var campLead = String(payload.utm_campaign || '').trim();
+    var campLead = campanhaLead;
     if (_campanhaPausadaMeta_(campLead)) {
       _logReconciliacaoMeta_('lead_campanha_pausada',
         'Lead novo (linha ' + ultimaLinha + ', ' + String(payload.nome || '') +
@@ -365,7 +397,8 @@ function getLeadsMetaAds() {
     var ult = aba.getLastRow();
     if (ult < 2) return { leads: [], resumo: { total: 0, convertidos: 0, desq: 0, pendentes: 0, taxa_conv: '0' } };
 
-    var raw = aba.getRange(2, 1, ult - 1, 15).getValues(); // A–O (inclui origem)
+    _ensureHeaderAdIdMeta_(aba);
+    var raw = aba.getRange(2, 1, ult - 1, 17).getValues(); // A–Q (origem + ad_id/ctwa_clid)
     var leads = [];
 
     var tz = Session.getScriptTimeZone();
@@ -388,6 +421,8 @@ function getLeadsMetaAds() {
         data_status:  r[10] instanceof Date ? Utilities.formatDate(r[10], tz, 'dd/MM/yyyy HH:mm') : String(r[10] || ''),
         observacao:   String(r[11] || '').trim(),
         origem:       String(r[14] || '').trim().toLowerCase() || 'webhook', // col O; legado vazio → webhook
+        meta_ad_id:   String(r[15] || '').trim(), // col P; vazio nos leads pré-02/09
+        ctwa_clid:    String(r[16] || '').trim(), // col Q
       });
     }
 

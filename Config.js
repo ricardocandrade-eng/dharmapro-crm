@@ -9,7 +9,7 @@
 
 // ── VERSÃO / DEPLOY ────────────────────────────────────────────────────────
 //  Atualizado automaticamente pelo salvar_010426_1930.bat a cada deploy
-var DEPLOY_DATE = '18/08/2026 01:17';
+var DEPLOY_DATE = '02/09/2026 10:03';
 
 // ── STATUS DOS SERVIÇOS (downdetector da página Configurações) ──────────────
 // Limiar (dias) acima do qual o card "Tabela de Ofertas" fica amarelo (desatualizada).

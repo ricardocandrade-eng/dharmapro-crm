@@ -4,9 +4,11 @@
 *.bat
 .clasp.json
 .claspignore
+.mcp.json
 extensao-dharmapro/**
 embed-publico/**
 embed-publico-pap/**
+outputs/**
 _arquivo.js
 *.bak
 *.test.js
