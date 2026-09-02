@@ -1,6 +1,6 @@
 [
   [
-    "Última atualização: 13/08/2026 — Rev16: DISNEY+ ADS publicado na linha oficial (VeroHub 5726) e linha \"PROMO\" (5201) aposentada — mesmo preço 139,99, sem mudança para o cliente. + Móvel Combo 100GB (R$100, espelha VERO CONTROLE MAIS 100GB) destravando a criação automática do Móvel nos 3 combos PRO MAX de 100GB. Base: Rev15 (tabela Vero 11/08/2026, VERO ESSENCIAL + segmentação ESSENCIAL).",
+    "Última atualização: 02/09/2026 — Rev17: nenhuma mudança de preço. A aba PLANOS_PREÇOS_CLUSTERS_BL da tabela Vero de 01/09/2026 é byte-idêntica à de 11/08 (0 células diferentes em todos os eixos/clusters/planos); Móvel e COMPOSIÇÃO_BL idem. O que a tabela de 01/09 mudou foi a segmentação das cidades: 29 entram em ESSENCIAL (18 → 47), nenhuma delas Juiz de Fora — aplicado no cidades_vero.json / aba CIDADES, não aqui. Base: Rev16.",
     "",
     "NG / ADAPTER",
     "NG / ADAPTER",
