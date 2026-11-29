@@ -284,7 +284,7 @@ Estao funcionando:
     (`WA_PESSOAL_BYPASS_HORARIO`) lido pelo WF1 via endpoint GAS — bypass reflete em
     tempo real.
 
-  Spec completa em [../wa-pessoal/CLAUDE.md](../wa-pessoal/CLAUDE.md).
+  Spec completa em [wa-pessoal/CLAUDE.md](<../../../Meu Drive/Projetos Claude/wa-pessoal/CLAUDE.md>).
 - `Dashboard`
 - `Lista de Vendas`
 - `Funil de Instalacoes`
@@ -320,7 +320,7 @@ O dashboard hoje possui 4 abas:
   feito no cliente, sem chamadas extras ao GAS.
 
 O `WABA Monitor` foi trazido para dentro do CRM e usa o projeto Supabase compartilhado
-(ver [../INFRA.md](../INFRA.md) — seção Supabase).
+(ver [INFRA.md](<../../../Meu Drive/Projetos Claude/INFRA.md>) — seção Supabase).
 
 Fontes lidas pelo dashboard:
 - `v_metricas_gerais`
@@ -765,7 +765,7 @@ Detalhes e troubleshooting completos: `extensao-forcar-instalacao/RUNBOOK_FORCAR
 
 ## Credenciais e Propriedades do Script
 
-Ver [../INFRA.md](../INFRA.md) para credenciais compartilhadas (Supabase, Meta Ads, Chatwoot).
+Ver [INFRA.md](<../../../Meu Drive/Projetos Claude/INFRA.md>) para credenciais compartilhadas (Supabase, Meta Ads, Chatwoot).
 
 Propriedades GAS específicas deste projeto:
 - `CRM_SPREADSHEET_ID` — ID da planilha principal (`1H1qNgyNjmIYiZWT0wHwzANLf7yLggzYzBNVgAWCJ9lE`)
